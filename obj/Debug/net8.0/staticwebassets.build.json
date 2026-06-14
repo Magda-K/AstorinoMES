@@ -1,0 +1,39 @@
+{
+  "Version": 1,
+  "Hash": "r/U1QyaclCMPOvhqouERKV/mFEBHpaQT1dXL+CJT9WM=",
+  "Source": "AstorinoMES",
+  "BasePath": "_content/AstorinoMES",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [
+    {
+      "Name": "AstorinoMES\\wwwroot",
+      "Source": "AstorinoMES",
+      "ContentRoot": "C:\\Users\\mkapu\\Downloads\\AstorinoMES\\AstorinoMES\\wwwroot\\",
+      "BasePath": "_content/AstorinoMES",
+      "Pattern": "**"
+    }
+  ],
+  "Assets": [
+    {
+      "Identity": "C:\\Users\\mkapu\\Downloads\\AstorinoMES\\AstorinoMES\\wwwroot\\css\\site.css",
+      "SourceId": "AstorinoMES",
+      "SourceType": "Discovered",
+      "ContentRoot": "C:\\Users\\mkapu\\Downloads\\AstorinoMES\\AstorinoMES\\wwwroot\\",
+      "BasePath": "_content/AstorinoMES",
+      "RelativePath": "css/site.css",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\css\\site.css"
+    }
+  ]
+}

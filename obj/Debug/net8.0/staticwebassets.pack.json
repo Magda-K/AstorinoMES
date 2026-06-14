@@ -1,0 +1,25 @@
+{
+  "Files": [
+    {
+      "Id": "C:\\Users\\mkapu\\Downloads\\AstorinoMES\\AstorinoMES\\wwwroot\\css\\site.css",
+      "PackagePath": "staticwebassets\\css\\site.css"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.AstorinoMES.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.build.AstorinoMES.props",
+      "PackagePath": "build\\AstorinoMES.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildMultiTargeting.AstorinoMES.props",
+      "PackagePath": "buildMultiTargeting\\AstorinoMES.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildTransitive.AstorinoMES.props",
+      "PackagePath": "buildTransitive\\AstorinoMES.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

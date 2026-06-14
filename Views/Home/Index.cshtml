@@ -1,0 +1,255 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewBag.IsConnected = Model.IsRobotConnected;
+}
+
+<div class="row g-4 mb-4">
+    <!-- Status karty -->
+    <div class="col-md-3">
+        <div class="stat-card @(Model.IsRobotConnected ? "stat-card--connected" : "stat-card--disconnected")">
+            <div class="stat-icon">
+                <i class="bi bi-@(Model.IsRobotConnected ? "robot" : "plug")"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-label">Status robota</span>
+                <span class="stat-value">@(Model.IsRobotConnected ? "Połączony" : "Rozłączony")</span>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.IsRobotConnected && Model.Stats != null)
+    {
+        <div class="col-md-3">
+            <div class="stat-card stat-card--blue">
+                <div class="stat-icon"><i class="bi bi-check2-circle"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Zadania wykonane</span>
+                    <span class="stat-value" id="tasksCompleted">@Model.Stats.TasksCompleted</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-card--green">
+                <div class="stat-icon"><i class="bi bi-graph-up"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Wydajność</span>
+                    <span class="stat-value" id="efficiency">@Model.Stats.Efficiency%</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-card--@(Model.Stats.Errors > 0 ? "red" : "green")">
+                <div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Błędy</span>
+                    <span class="stat-value" id="errorsCount">@Model.Stats.Errors</span>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Kontrolki połączenia -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card-panel">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h6 class="panel-title"><i class="bi bi-plug-fill me-2"></i>Zarządzanie połączeniem</h6>
+                <div class="d-flex gap-2">
+                    @if (!Model.IsRobotConnected)
+                    {
+                        <a asp-action="Connect" class="btn btn-success btn-sm">
+                            <i class="bi bi-plug me-1"></i>Połącz z robotem
+                        </a>
+                    }
+                    else
+                    {
+                        <form asp-action="Disconnect" method="post" class="d-inline"
+                              onsubmit="return confirm('Czy na pewno chcesz rozłączyć robota?')">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                <i class="bi bi-plug me-1"></i>Rozłącz
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+
+            @if (Model.IsRobotConnected && Model.RobotInfo != null)
+            {
+                <div class="robot-info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Model</span>
+                        <span class="info-value">@Model.RobotInfo.Model</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Nr seryjny</span>
+                        <span class="info-value">@Model.RobotInfo.SerialNumber</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Firmware</span>
+                        <span class="info-value">@Model.RobotInfo.FirmwareVersion</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Port USB</span>
+                        <span class="info-value">@Model.RobotInfo.Port</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Adres IP</span>
+                        <span class="info-value">@Model.RobotInfo.IpAddress</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Tryb</span>
+                        <span class="info-value badge @(Model.RobotInfo.Status == "DEMO" ? "bg-warning text-dark" : "bg-success")">
+                            @Model.RobotInfo.Status
+                        </span>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Robot nie jest podłączony. Kliknij <strong>Połącz z robotem</strong>, aby rozpocząć.
+                </p>
+            }
+        </div>
+    </div>
+</div>
+
+@if (Model.IsRobotConnected)
+{
+    <!-- Wykresy -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card-panel">
+                <h6 class="panel-title"><i class="bi bi-speedometer me-2"></i>Prędkość robota (live)</h6>
+                <canvas id="speedChart" height="200"></canvas>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card-panel">
+                <h6 class="panel-title"><i class="bi bi-activity me-2"></i>Obciążenie osi (live)</h6>
+                <canvas id="loadChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Temperatury osi -->
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="card-panel">
+                <h6 class="panel-title"><i class="bi bi-thermometer-half me-2"></i>Temperatury osi</h6>
+                <div class="temp-grid" id="tempGrid">
+                    @if (Model.Stats != null)
+                    {
+                        @for (int i = 1; i <= 6; i++)
+                        {
+                            var temp = i switch {
+                                1 => Model.Stats.TemperatureJ1,
+                                2 => Model.Stats.TemperatureJ2,
+                                3 => Model.Stats.TemperatureJ3,
+                                4 => Model.Stats.TemperatureJ4,
+                                5 => Model.Stats.TemperatureJ5,
+                                _ => Model.Stats.TemperatureJ6
+                            };
+                            var cls = temp > 60 ? "danger" : temp > 45 ? "warning" : "success";
+                            <div class="temp-item">
+                                <span class="temp-label">Oś J@i</span>
+                                <span class="temp-value text-@cls" id="tempJ@i">@temp°C</span>
+                                <div class="temp-bar">
+                                    <div class="temp-fill bg-@cls" style="width:@(Math.Min(temp/80*100, 100))%"></div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+@if (Model.IsRobotConnected)
+{
+<script>
+const connection = new signalR.HubConnectionBuilder()
+    .withUrl("/hubs/robot")
+    .withAutomaticReconnect()
+    .build();
+
+// Inicjalizacja wykresów
+const chartConfig = (label, color) => ({
+    type: 'line',
+    data: {
+        labels: Array(20).fill(''),
+        datasets: [{
+            label,
+            data: Array(20).fill(null),
+            borderColor: color,
+            backgroundColor: color + '22',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        animation: { duration: 300 },
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { grid: { color: '#333' }, ticks: { color: '#aaa' } },
+            y: { grid: { color: '#333' }, ticks: { color: '#aaa' }, min: 0, max: 100,
+                 title: { display: true, text: '%', color: '#aaa' } }
+        }
+    }
+});
+
+const speedChart = new Chart(document.getElementById('speedChart'), chartConfig('Prędkość %', '#4fc3f7'));
+const loadChart  = new Chart(document.getElementById('loadChart'),  chartConfig('Obciążenie %', '#81c784'));
+
+function updateChart(chart, points) {
+    chart.data.labels = points.map(p => p.label);
+    chart.data.datasets[0].data = points.map(p => p.value);
+    chart.update('none');
+}
+
+connection.on("ReceiveStats", stats => {
+    // Aktualizuj wykresy
+    if (stats.speedHistory) updateChart(speedChart, stats.speedHistory);
+    if (stats.loadHistory)  updateChart(loadChart, stats.loadHistory);
+
+    // Aktualizuj statystyki
+    const el = id => document.getElementById(id);
+    if (el('tasksCompleted')) el('tasksCompleted').textContent = stats.tasksCompleted;
+    if (el('efficiency'))     el('efficiency').textContent     = stats.efficiency + '%';
+    if (el('errorsCount'))    el('errorsCount').textContent    = stats.errors;
+
+    // Temperatury
+    [1,2,3,4,5,6].forEach(j => {
+        const key = 'temperatureJ' + j;
+        const el2 = document.getElementById('tempJ' + j);
+        if (el2 && stats[key] !== undefined) {
+            el2.textContent = stats[key] + '°C';
+        }
+    });
+});
+
+connection.on("ConnectionStatus", isConnected => {
+    const badge = document.getElementById('connectionBadge');
+    if (badge) {
+        badge.className = 'badge ' + (isConnected ? 'bg-success' : 'bg-danger');
+        badge.innerHTML = `<i class="bi bi-${isConnected ? 'wifi' : 'wifi-off'}"></i> ${isConnected ? 'Połączony' : 'Rozłączony'}`;
+    }
+    if (!isConnected) location.reload();
+});
+
+// Połącz i odpytuj co 2 sekundy
+connection.start().then(() => {
+    setInterval(() => connection.invoke("RequestStats"), 2000);
+});
+</script>
+}
+}

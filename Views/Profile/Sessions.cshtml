@@ -1,0 +1,77 @@
+@model List<AstorinoMES.Models.RobotSession>
+@{
+    ViewData["Title"] = "Historia sesji";
+}
+
+<div class="card-panel">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h6 class="panel-title mb-0"><i class="bi bi-clock-history me-2"></i>Historia sesji z robotem</h6>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Wróć do profilu
+        </a>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-clock" style="font-size:2.5rem"></i>
+            <p class="mt-2">Brak historii sesji.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Model robota</th>
+                        <th>Nr seryjny</th>
+                        <th>IP robota</th>
+                        <th>Połączono</th>
+                        <th>Rozłączono</th>
+                        <th>Czas trwania</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var (session, idx) in Model.Select((s, i) => (s, i + 1)))
+                    {
+                        var duration = session.DisconnectedAt.HasValue
+                            ? (session.DisconnectedAt.Value - session.ConnectedAt)
+                            : (DateTime.UtcNow - session.ConnectedAt);
+                        var isActive = !session.DisconnectedAt.HasValue;
+
+                        <tr>
+                            <td class="text-muted small">@idx</td>
+                            <td><strong>@session.RobotModel</strong></td>
+                            <td class="font-monospace small">@session.SerialNumber</td>
+                            <td class="font-monospace small">@session.RobotIp</td>
+                            <td class="small">@session.ConnectedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                            <td class="small">
+                                @(session.DisconnectedAt.HasValue
+                                    ? session.DisconnectedAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                                    : "—")
+                            </td>
+                            <td class="small">
+                                @if (duration.TotalHours >= 1)
+                                {
+                                    @($"{(int)duration.TotalHours}h {duration.Minutes}m")
+                                }
+                                else
+                                {
+                                    @($"{duration.Minutes}m {duration.Seconds}s")
+                                }
+                            </td>
+                            <td>
+                                <span class="badge @(isActive ? "bg-success" : "bg-secondary")">
+                                    @(isActive ? "Aktywna" : "Zakończona")
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

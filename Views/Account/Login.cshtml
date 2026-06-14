@@ -1,0 +1,98 @@
+@model LoginViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Logowanie";
+}
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Logowanie – Astorino MES</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body class="login-page">
+    <div class="login-bg">
+        <div class="login-grid"></div>
+    </div>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">
+                    <i class="bi bi-robot"></i>
+                </div>
+                <h4>Astorino MES</h4>
+                <p class="text-muted">Manufacturing Execution System</p>
+            </div>
+
+            <form asp-action="Login" asp-controller="Account" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Username" class="form-label">
+                        <i class="bi bi-person me-1"></i>Nazwa użytkownika
+                    </label>
+                    <input asp-for="Username" class="form-control form-control-lg"
+                           placeholder="admin" autofocus autocomplete="username" />
+                    <span asp-validation-for="Username" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Password" class="form-label">
+                        <i class="bi bi-lock me-1"></i>Hasło
+                    </label>
+                    <div class="input-group">
+                        <input asp-for="Password" class="form-control form-control-lg"
+                               placeholder="••••••••" autocomplete="current-password" id="passwordInput" />
+                        <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                            <i class="bi bi-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4 form-check">
+                    <input asp-for="RememberMe" class="form-check-input" type="checkbox" />
+                    <label asp-for="RememberMe" class="form-check-label">Zapamiętaj mnie</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Zaloguj się
+                </button>
+
+                <div class="login-hint">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Domyślne konto: <code>admin</code> / <code>Admin123!</code>
+                    </small>
+                </div>
+            </form>
+        </div>
+
+        <p class="text-center text-muted mt-4 small">
+            Astorino MES Platform &copy; @DateTime.Now.Year
+        </p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const input = document.getElementById('passwordInput');
+            const icon = document.getElementById('eyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'bi bi-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'bi bi-eye';
+            }
+        });
+    </script>
+</body>
+</html>

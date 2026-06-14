@@ -1,0 +1,97 @@
+@model ConnectRobotViewModel
+@{
+    ViewData["Title"] = "Połącz z robotem";
+    List<string> ports = ViewBag.Ports ?? new List<string>();
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card-panel">
+            <h6 class="panel-title mb-4"><i class="bi bi-usb-plug me-2"></i>Konfiguracja połączenia USB</h6>
+
+            <div class="alert alert-info mb-4">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                <strong>Połączenie przez USB:</strong> Robot Astorino komunikuje się przez port szeregowy USB.
+                Upewnij się, że kabel USB jest podłączony przed nawiązaniem połączenia.
+            </div>
+
+            <form asp-action="Connect" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-4">
+                    <label asp-for="Port" class="form-label">
+                        <i class="bi bi-usb-symbol me-1"></i>Port USB / COM
+                    </label>
+                    <select asp-for="Port" class="form-select form-select-lg">
+                        @foreach (var port in ports)
+                        {
+                            <option value="@port">@port</option>
+                        }
+                    </select>
+                    <div class="form-text">
+                        Windows: <code>COM3</code>, <code>COM4</code>... &nbsp;|&nbsp;
+                        Linux: <code>/dev/ttyUSB0</code>, <code>/dev/ttyACM0</code>...
+                    </div>
+                    <span asp-validation-for="Port" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="BaudRate" class="form-label">
+                        <i class="bi bi-speedometer me-1"></i>Prędkość transmisji (Baud Rate)
+                    </label>
+                    <select asp-for="BaudRate" class="form-select">
+                        <option value="9600">9600</option>
+                        <option value="19200">19200</option>
+                        <option value="38400">38400</option>
+                        <option value="57600">57600</option>
+                        <option value="115200" selected>115200 (domyślne dla Astorino)</option>
+                        <option value="230400">230400</option>
+                    </select>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success btn-lg flex-grow-1">
+                        <i class="bi bi-plug-fill me-2"></i>Połącz
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary btn-lg">
+                        <i class="bi bi-x"></i> Anuluj
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="card-panel mt-4">
+            <h6 class="panel-title"><i class="bi bi-diagram-3 me-2"></i>Schemat komunikacji</h6>
+            <div class="comm-diagram">
+                <div class="comm-node">
+                    <i class="bi bi-globe"></i>
+                    <span>Przeglądarka</span>
+                </div>
+                <div class="comm-arrow">
+                    <span>HTTP/SignalR</span>
+                    <i class="bi bi-arrow-right"></i>
+                </div>
+                <div class="comm-node">
+                    <i class="bi bi-server"></i>
+                    <span>C# ASP.NET</span>
+                </div>
+                <div class="comm-arrow">
+                    <span>REST API</span>
+                    <i class="bi bi-arrow-right"></i>
+                </div>
+                <div class="comm-node">
+                    <i class="bi bi-filetype-py"></i>
+                    <span>Python MES</span>
+                </div>
+                <div class="comm-arrow">
+                    <span>USB Serial</span>
+                    <i class="bi bi-arrow-right"></i>
+                </div>
+                <div class="comm-node comm-node--robot">
+                    <i class="bi bi-robot"></i>
+                    <span>Astorino</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
